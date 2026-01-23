@@ -3,6 +3,9 @@ package com.stage.GestionGPS.Entities;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+
+import java.util.List;
 
 @Entity
 public class Responsable {
@@ -11,6 +14,11 @@ public class Responsable {
     private String CodeBureau;
 
     private String Password;
+
+    @OneToMany
+    private List<Affectation> affectationList;
+
+
 
     public Responsable(String codeBureau, String password) {
         CodeBureau = codeBureau;
@@ -33,4 +41,11 @@ public class Responsable {
         Password = password;
     }
 
+    @Override
+    public String toString() {
+        return "Responsable{" +
+                "CodeBureau='" + CodeBureau + '\'' +
+                ", Password='" + Password + '\'' +
+                '}';
+    }
 }
