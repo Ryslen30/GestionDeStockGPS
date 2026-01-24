@@ -1,51 +1,74 @@
 package com.stage.GestionGPS.Entities;
 
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import jakarta.persistence.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 public class Responsable {
 
     @Id
-    private String CodeBureau;
+    private String codeBureau;
 
-    private String Password;
+    @Column(nullable = false)
+    private String password;
 
-    @OneToMany
-    private List<Affectation> affectationList;
+    @OneToMany(
+            mappedBy = "responsable"
+    )
+    @JsonManagedReference
+    private List<Affectation> affectationList = new ArrayList<>();
 
-
-
-    public Responsable(String codeBureau, String password) {
-        CodeBureau = codeBureau;
-        Password = password;
-    }
 
     public Responsable() {
+    }
 
+    public Responsable(String codeBureau, String password, List<Affectation> affectationList) {
+        this.codeBureau = codeBureau;
+        this.password = password;
+        this.affectationList = affectationList;
     }
+
     public String getCodeBureau() {
-        return this.CodeBureau;
+        return codeBureau;
     }
-    public String getPassword() {
-        return this.Password;
-    }
+
     public void setCodeBureau(String codeBureau) {
-        CodeBureau = codeBureau;
+        this.codeBureau = codeBureau;
     }
+
+    public String getPassword() {
+        return password;
+    }
+
     public void setPassword(String password) {
-        Password = password;
+        this.password = password;
+    }
+
+    public List<Affectation> getAffectationList() {
+        return affectationList;
+    }
+
+    public void setAffectationList(List<Affectation> affectationList) {
+        this.affectationList = affectationList;
     }
 
     @Override
     public String toString() {
         return "Responsable{" +
-                "CodeBureau='" + CodeBureau + '\'' +
-                ", Password='" + Password + '\'' +
+                "codeBureau='" + codeBureau + '\'' +
+                ", password='" + password + '\'' +
+                ", affectationList=" + affectationList +
                 '}';
+    }
+    public void addAffectation(Affectation affectation) {
+        if (affectationList == null) {
+            affectationList = new ArrayList<>();
+        }
+        affectationList.add(affectation);
+        affectation.setResponsable(this);  // keeps bidirectional link consistent
     }
 }

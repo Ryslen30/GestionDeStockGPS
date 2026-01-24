@@ -61,7 +61,7 @@ public class MaterielGPSController {
     }
 
     @GetMapping("/materiels/types/{type}")
-    public List<MaterielGPS> findMaterielsByDirection(@PathVariable TypeMateriel type) {
+    public List<MaterielGPS> findMaterielsByType(@PathVariable TypeMateriel type) {
         return materielService.findMaterielByType(type);
     }
 

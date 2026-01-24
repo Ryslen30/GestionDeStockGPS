@@ -1,9 +1,12 @@
 package com.stage.GestionGPS.Entities;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -17,8 +20,12 @@ public class MaterielGPS {
 
     private TypeMateriel type;
 
-    @OneToMany
-    private List<Affectation> affectationList;
+    @OneToMany(
+    mappedBy = "materiel",
+    cascade = CascadeType.ALL,
+    orphanRemoval = true)
+    @JsonManagedReference
+    private List<Affectation> affectationList = new ArrayList<>();
 
     public MaterielGPS() {
     }
@@ -80,5 +87,12 @@ public class MaterielGPS {
                 ", type=" + type +
                 ", affectationList=" + affectationList +
                 '}';
+    }
+    public void addAffectation(Affectation affectation) {
+        if (affectationList == null) {
+            affectationList = new ArrayList<>();
+        }
+        affectationList.add(affectation);
+        affectation.setMateriel(this);  // keeps the bidirectional link consistent
     }
 }
