@@ -12,9 +12,9 @@ import java.util.Optional;
 @Repository
 public interface MaterielGPSRepository extends JpaRepository<MaterielGPS,String> {
     Optional<MaterielGPS> findByNumSerie(String NumSerie);
-    List<MaterielGPS> findByEtatMateriel(EtatMateriel etatMateriel);
+    List<MaterielGPS> findByEtatMateriel(int etatMateriel);
     List<MaterielGPS> findMaterielByDirectionActuelle(String directionActuelle);
-    List<MaterielGPS> findByType(TypeMateriel type);
+    List<MaterielGPS> findByType(int type);
 
 
 

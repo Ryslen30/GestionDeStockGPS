@@ -24,7 +24,7 @@ public class MaterielGPSController {
     }
 
     @GetMapping("/materiels/etat")
-    public List<MaterielGPS> findAllMaterielsEtat(@RequestParam EtatMateriel etatMateriel){
+    public List<MaterielGPS> findAllMaterielsEtat(@RequestParam int etatMateriel){
         return materielService.findMaterielByEtatMateriel(etatMateriel);
     }
 
@@ -44,7 +44,7 @@ public class MaterielGPSController {
     }
 
     @PutMapping("/materiels/{NumSerie}/etat")
-    public ResponseEntity<String> ChangeEtatMateriel(@RequestParam EtatMateriel etatMateriel, @PathVariable String NumSerie) {
+    public ResponseEntity<String> ChangeEtatMateriel(@RequestParam int etatMateriel, @PathVariable String NumSerie) {
         boolean updated = materielService.ChangeEtatMateriel(etatMateriel, NumSerie);
 
         if (updated) {
@@ -61,7 +61,7 @@ public class MaterielGPSController {
     }
 
     @GetMapping("/materiels/types/{type}")
-    public List<MaterielGPS> findMaterielsByType(@PathVariable TypeMateriel type) {
+    public List<MaterielGPS> findMaterielsByType(@PathVariable int type) {
         return materielService.findMaterielByType(type);
     }
 

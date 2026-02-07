@@ -21,6 +21,7 @@ public class ResponsableAuthService implements UserDetailsService {
     public UserDetails loadUserByUsername(String codeBureau) throws UsernameNotFoundException {
         Responsable responsable = responsableRepository.findById(codeBureau)
                 .orElseThrow(() -> new UsernameNotFoundException("Invalid credentials"));
+                System.out.println("invalid credentials 1");
 
         return new User(
                 responsable.getCodeBureau(),

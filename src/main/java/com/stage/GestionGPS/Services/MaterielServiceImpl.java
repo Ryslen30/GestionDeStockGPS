@@ -35,21 +35,23 @@ public class MaterielServiceImpl implements IMaterielService{
         materielGPSRepository.deleteById(NumSerie);
         return true;
     }
-
     @Override
-    public boolean ChangeEtatMateriel(EtatMateriel etatMateriel , String NumSerie) {
+    public boolean ChangeEtatMateriel(int etatMateriel, String NumSerie) {
+        System.out.println("Received etatMateriel: " + etatMateriel);
+        System.out.println("Received NumSerie: " + NumSerie);
 
         Optional<MaterielGPS> existingMateriel = materielGPSRepository.findById(NumSerie);
 
         if (existingMateriel.isPresent()) {
             MaterielGPS materiel = existingMateriel.get();
+            System.out.println("Before update: " + materiel.getEtatMateriel());
             materiel.setEtatMateriel(etatMateriel);
             materielGPSRepository.save(materiel);
+            System.out.println("After update: " + materiel.getEtatMateriel());
             return true;
         }
 
         return false;
-
     }
 
 
@@ -61,8 +63,10 @@ public class MaterielServiceImpl implements IMaterielService{
         return materielGPSRepository.findAll();
     }
 
+
+
     @Override
-    public List<MaterielGPS> findMaterielByEtatMateriel(EtatMateriel etatMateriel) {
+    public List<MaterielGPS> findMaterielByEtatMateriel(int etatMateriel) {
         return materielGPSRepository.findByEtatMateriel(etatMateriel);
     }
 
@@ -77,7 +81,7 @@ public class MaterielServiceImpl implements IMaterielService{
     }
 
     @Override
-    public List<MaterielGPS> findMaterielByType(TypeMateriel type) {
+    public List<MaterielGPS> findMaterielByType(int type) {
         return materielGPSRepository.findByType(type);
     }
 

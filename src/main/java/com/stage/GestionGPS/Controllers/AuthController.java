@@ -27,7 +27,7 @@ public class AuthController {
     @Autowired
     private AuthenticationManager authenticationManager;
 
-    // ⚠️ USE THIS ONCE, THEN DELETE!
+
     @PostMapping("/setup")
     public ResponseEntity<?> setupResponsable(@RequestBody SetupRequest request) {
         if (responsableRepository.existsById(request.getCodeBureau())) {
@@ -49,8 +49,10 @@ public class AuthController {
                     new UsernamePasswordAuthenticationToken(request.getCodeBureau(), request.getPassword())
             );
 
-            String token = jwtUtil.generateToken(request.getCodeBureau());
 
+
+            String token = jwtUtil.generateToken(request.getCodeBureau());
+System.out.println(token);
             return ResponseEntity.ok(new LoginResponse(
                     "Login successful",
                     request.getCodeBureau(),

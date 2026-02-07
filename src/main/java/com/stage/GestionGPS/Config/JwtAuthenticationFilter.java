@@ -1,7 +1,7 @@
 package com.stage.GestionGPS.Config;
 
-import com.stage.GestionGPS.Services.ResponsableAuthService;
 import com.stage.GestionGPS.util.JwtUtil;
+import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -9,12 +9,11 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.ArrayList;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -22,31 +21,30 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Autowired
     private JwtUtil jwtUtil;
 
-    @Autowired
-    private ResponsableAuthService responsableAuthService;
-
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
 
-        final String authorizationHeader = request.getHeader("Authorization");
+        String authHeader = request.getHeader("Authorization");
 
-        String codeBureau = null;
-        String jwt = null;
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
 
-        if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
-            jwt = authorizationHeader.substring(7);
-            codeBureau = jwtUtil.extractCodeBureau(jwt);
-        }
+            try {
+                String codeBureau = jwtUtil.extractCodeBureau(token);
 
-        if (codeBureau != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            UserDetails userDetails = responsableAuthService.loadUserByUsername(codeBureau);
-
-            if (jwtUtil.validateToken(jwt, codeBureau)) {
-                UsernamePasswordAuthenticationToken authToken =
-                        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(authToken);
+                if (codeBureau != null && jwtUtil.validateToken(token, codeBureau)) {
+                    UsernamePasswordAuthenticationToken authentication =
+                            new UsernamePasswordAuthenticationToken(codeBureau, null, new ArrayList<>());
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                }
+            } catch (ExpiredJwtException e) {
+                // Token is expired - just continue without setting authentication
+                // The request will be rejected by Spring Security if it requires auth
+                logger.warn("JWT token is expired: " + e.getMessage());
+            } catch (Exception e) {
+                // Invalid token - just continue without setting authentication
+                logger.warn("JWT token validation failed: " + e.getMessage());
             }
         }
 

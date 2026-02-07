@@ -1,6 +1,7 @@
 package com.stage.GestionGPS.Entities;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.util.Date;
@@ -10,20 +11,28 @@ public class Affectation {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private String Id;
-    private String Direction;
+
+
+    @ManyToOne
+    @JoinColumn(name = "direction_code")
+    private Direction Direction;
+
     private Date DateAffectation;
     private Date DateRetour;
     private Status Status;
 
     @ManyToOne
     @JoinColumn(name = "responsable_id" , nullable = false)
-    @JsonBackReference
+    @JsonIgnore
     private Responsable responsable;
 
     @ManyToOne
     @JoinColumn(name = "materiel_id" , nullable = false)
-    @JsonBackReference
+    @JsonIgnore
     private MaterielGPS materiel;
+
+
+
 
     public String getId() {
         return Id;
@@ -33,11 +42,11 @@ public class Affectation {
         Id = id;
     }
 
-    public String getDirection() {
+    public Direction getDirection() {
         return Direction;
     }
 
-    public void setDirection(String direction) {
+    public void setDirection(Direction direction) {
         Direction = direction;
     }
 

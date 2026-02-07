@@ -1,6 +1,7 @@
 package com.stage.GestionGPS.Entities;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 
@@ -19,7 +20,7 @@ public class Responsable {
     @OneToMany(
             mappedBy = "responsable"
     )
-    @JsonManagedReference
+    @JsonIgnore
     private List<Affectation> affectationList = new ArrayList<>();
 
 

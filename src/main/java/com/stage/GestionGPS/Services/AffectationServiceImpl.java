@@ -28,9 +28,9 @@ public class AffectationServiceImpl implements IAffectationService{
 
     @Override
     @Transactional
-    public Affectation saveAffectation(Affectation affectation, MaterielGPS materielGPS) {
+    public Affectation saveAffectation(Affectation affectation, MaterielGPS materielGPS, Direction direction) {
 
-        if (materielGPS.getEtatMateriel() != EtatMateriel.EN_STOCK) {
+        if (materielGPS.getEtatMateriel() != EtatMateriel.EN_STOCK.getCode()) {
             throw new RuntimeException("Ce matériel n'est pas disponible");
         }
 
@@ -40,15 +40,19 @@ public class AffectationServiceImpl implements IAffectationService{
         Responsable responsable = responsableRepository.findById(codeBureau)
                 .orElseThrow(() -> new RuntimeException("Responsable not found"));
 
+        // Set affectation properties
         affectation.setDateAffectation(new Date());
         affectation.setStatus(Status.Active);
+        affectation.setDirection(direction);  // Set the direction
 
-        materielGPS.setEtatMateriel(EtatMateriel.AFFECTEE);
-        materielGPS.setDirectionActuelle(affectation.getDirection());
+        // Update materiel state and direction
+        materielGPS.setEtatMateriel(EtatMateriel.AFFECTEE.getCode());
+        materielGPS.setDirection(direction);  // Set direction on materiel
 
-        // 🔥 SINGLE SOURCE OF TRUTH
+        // 🔥 SINGLE SOURCE OF TRUTH - bidirectional relationships
         materielGPS.addAffectation(affectation);
         responsable.addAffectation(affectation);
+        direction.addMateriel(materielGPS);  // Add materiel to direction
 
         // 🔥 SAVE ONLY PARENT (cascade persists affectation)
         materielGPSRepository.save(materielGPS);

@@ -1,9 +1,11 @@
 package com.stage.GestionGPS.Controllers;
 
 import com.stage.GestionGPS.Entities.Affectation;
+import com.stage.GestionGPS.Entities.Direction;
 import com.stage.GestionGPS.Entities.MaterielGPS;
 import com.stage.GestionGPS.Entities.Status;
 import com.stage.GestionGPS.Repositories.AffectationRepository;
+import com.stage.GestionGPS.Repositories.DirectionRepository;
 import com.stage.GestionGPS.Repositories.MaterielGPSRepository;
 import com.stage.GestionGPS.Services.IAffectationService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +27,8 @@ public class AffectationController {
     private MaterielGPSRepository materielGPSRepository;
     @Autowired
     private AffectationRepository affectationRepository;
+    @Autowired
+    private DirectionRepository directionRepository;
 
     @GetMapping("/all")
     public List<Affectation> getAllAffectation() {
@@ -32,24 +36,25 @@ public class AffectationController {
     }
 
 
-    @PostMapping("/create/{materielId}")
+    @PostMapping("/create/{materielId}/{Code}")
     public ResponseEntity<?> createAffectation(
             @PathVariable String materielId,
-            @RequestBody AffectationRequest request) {
+            @PathVariable String Code) {
 
         try {
             // Find the materiel
             MaterielGPS materielGPS = materielGPSRepository.findById(materielId)
                     .orElseThrow(() -> new RuntimeException("Materiel not found"));
 
+            // Find the direction
+            Direction direction = directionRepository.findByCode(Code)
+                    .orElseThrow(() -> new RuntimeException("Direction not found"));
+
             // Create affectation
             Affectation affectation = new Affectation();
-            affectation.setDirection(request.getDirection());
-            affectation.setStatus(Status.Active);
-            affectation.setDateAffectation(new Date());
 
-            // Save affectation (service will validate and handle everything)
-            Affectation savedAffectation = affectationService.saveAffectation(affectation, materielGPS);
+            // Save affectation
+            Affectation savedAffectation = affectationService.saveAffectation(affectation, materielGPS, direction);
 
             return ResponseEntity.ok(savedAffectation);
 
@@ -57,17 +62,17 @@ public class AffectationController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
-}
 
 // DTO for request
-class AffectationRequest {
-    private String direction;
-
-    public String getDirection() {
-        return direction;
-    }
-
-    public void setDirection(String direction) {
-        this.direction = direction;
-    }
+//class AffectationRequest {
+//    private String direction;
+//
+//    public String getDirection() {
+//        return direction;
+//    }
+//
+//    public void setDirection(String direction) {
+//        this.direction = direction;
+//    }
+//}
 }

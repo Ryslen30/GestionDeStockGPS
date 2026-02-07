@@ -1,10 +1,8 @@
 package com.stage.GestionGPS.Entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,23 +12,27 @@ public class MaterielGPS {
     @Id
     private String numSerie;
 
-    private EtatMateriel etatMateriel;
+    private int etatMateriel;
 
-    private String directionActuelle;
 
-    private TypeMateriel type;
+
+    private int type;
 
     @OneToMany(
     mappedBy = "materiel",
     cascade = CascadeType.ALL,
     orphanRemoval = true)
-    @JsonManagedReference
+    @JsonIgnore
     private List<Affectation> affectationList = new ArrayList<>();
+
+    @ManyToOne
+    @JoinColumn(name = "direction_id")
+    private Direction directionActuelle;
 
     public MaterielGPS() {
     }
 
-    public MaterielGPS(String numSerie, EtatMateriel etatMateriel, String directionActuelle, TypeMateriel type, List<Affectation> affectationList) {
+    public MaterielGPS(String numSerie, int etatMateriel, Direction directionActuelle, int type, List<Affectation> affectationList) {
         this.numSerie = numSerie;
         this.etatMateriel = etatMateriel;
         this.directionActuelle = directionActuelle;
@@ -46,27 +48,29 @@ public class MaterielGPS {
         this.numSerie = numSerie;
     }
 
-    public EtatMateriel getEtatMateriel() {
+    public int getEtatMateriel() {
         return etatMateriel;
     }
 
-    public void setEtatMateriel(EtatMateriel etatMateriel) {
+    public void setEtatMateriel(int etatMateriel) {
+        // Validate that the code exists in EtatMateriel enum
+        EtatMateriel.fromCode(etatMateriel); // Throws exception if invalid
         this.etatMateriel = etatMateriel;
     }
 
-    public String getDirectionActuelle() {
+    public Direction getDirectionActuelle() {
         return directionActuelle;
     }
 
-    public void setDirectionActuelle(String directionActuelle) {
+    public void setDirectionActuelle(Direction directionActuelle) {
         this.directionActuelle = directionActuelle;
     }
 
-    public TypeMateriel getType() {
+    public int getType() {
         return type;
     }
 
-    public void setType(TypeMateriel type) {
+    public void setType(int type) {
         this.type = type;
     }
 
@@ -94,5 +98,13 @@ public class MaterielGPS {
         }
         affectationList.add(affectation);
         affectation.setMateriel(this);  // keeps the bidirectional link consistent
+    }
+
+    public Direction getDirection() {
+        return directionActuelle;
+    }
+
+    public void setDirection(Direction direction) {
+        this.directionActuelle = direction;
     }
 }
