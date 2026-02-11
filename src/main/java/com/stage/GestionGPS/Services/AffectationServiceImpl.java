@@ -4,8 +4,10 @@ import com.stage.GestionGPS.Entities.*;
 import com.stage.GestionGPS.Repositories.AffectationRepository;
 import com.stage.GestionGPS.Repositories.MaterielGPSRepository;
 import com.stage.GestionGPS.Repositories.ResponsableRepository;
+import com.stage.GestionGPS.Specifications.AffectationSpecifications;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -65,4 +67,26 @@ public class AffectationServiceImpl implements IAffectationService{
     public List<Affectation> getAllAffectations() {
         return affectationRepository.findAll();
     }
+
+    @Override
+    public List<Affectation> getAffectationByDirection(String code) {
+        return affectationRepository.findByDirection_Code(code);
+    }
+
+    @Override
+    public List<Affectation> search(String directionCode,
+                                    String responsableCode,
+                                    Date dateFrom,
+                                    Date dateTo,
+                                    Status status) {
+
+        Specification<Affectation> spec = AffectationSpecifications.filter(
+                directionCode, responsableCode, dateFrom, dateTo, status
+        );
+
+        return affectationRepository.findAll(spec);
+    }
+
+
+
 }

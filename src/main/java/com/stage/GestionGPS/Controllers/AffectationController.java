@@ -9,6 +9,7 @@ import com.stage.GestionGPS.Repositories.DirectionRepository;
 import com.stage.GestionGPS.Repositories.MaterielGPSRepository;
 import com.stage.GestionGPS.Services.IAffectationService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,6 +36,20 @@ public class AffectationController {
         return affectationService.getAllAffectations();
     }
 
+    @GetMapping("/{code}")
+    public List<Affectation> getAffectationByCode(@PathVariable String code) {
+        return affectationService.getAffectationByDirection(code);
+    }
+    @GetMapping("/search")
+    public List<Affectation> search(
+            @RequestParam(required = false) String directionCode,
+            @RequestParam(required = false) String responsableCode,
+            @RequestParam(required = false) Status status,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) Date dateFrom,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) Date dateTo
+    ) {
+        return affectationService.search(directionCode, responsableCode, dateFrom, dateTo, status);
+    }
 
     @PostMapping("/create/{materielId}/{Code}")
     public ResponseEntity<?> createAffectation(

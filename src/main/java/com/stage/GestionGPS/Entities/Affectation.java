@@ -2,6 +2,7 @@ package com.stage.GestionGPS.Entities;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 
 import java.util.Date;
@@ -10,68 +11,68 @@ import java.util.Date;
 public class Affectation {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private String Id;
+    private String id;
 
 
     @ManyToOne
     @JoinColumn(name = "direction_code")
-    private Direction Direction;
+    private Direction direction;
 
-    private Date DateAffectation;
-    private Date DateRetour;
-    private Status Status;
+    private Date dateAffectation;
+    private Date dateRetour;
+    private Status status;
 
     @ManyToOne
     @JoinColumn(name = "responsable_id" , nullable = false)
-    @JsonIgnore
+    @JsonManagedReference
     private Responsable responsable;
 
     @ManyToOne
     @JoinColumn(name = "materiel_id" , nullable = false)
-    @JsonIgnore
+    @JsonManagedReference
     private MaterielGPS materiel;
 
 
 
 
     public String getId() {
-        return Id;
+        return id;
     }
 
     public void setId(String id) {
-        Id = id;
+        id = id;
     }
 
     public Direction getDirection() {
-        return Direction;
+        return direction;
     }
 
     public void setDirection(Direction direction) {
-        Direction = direction;
+        direction = direction;
     }
 
     public Date getDateAffectation() {
-        return DateAffectation;
+        return dateAffectation;
     }
 
     public void setDateAffectation(Date dateAffectation) {
-        DateAffectation = dateAffectation;
+        dateAffectation = dateAffectation;
     }
 
     public Date getDateRetour() {
-        return DateRetour;
+        return dateRetour;
     }
 
     public void setDateRetour(Date dateRetour) {
-        DateRetour = dateRetour;
+        dateRetour = dateRetour;
     }
 
     public Status getStatus() {
-        return Status;
+        return status;
     }
 
     public void setStatus(Status status) {
-        Status = status;
+        status = status;
     }
 
     public Responsable getResponsable() {
@@ -93,11 +94,11 @@ public class Affectation {
     @Override
     public String toString() {
         return "Affectation{" +
-                "Id='" + Id + '\'' +
-                ", Direction='" + Direction + '\'' +
-                ", DateAffectation=" + DateAffectation +
-                ", DateRetour=" + DateRetour +
-                ", Status=" + Status +
+                "Id='" + id + '\'' +
+                ", Direction='" + direction + '\'' +
+                ", DateAffectation=" + dateAffectation +
+                ", DateRetour=" + dateRetour +
+                ", Status=" + status +
                 '}';
     }
 }
