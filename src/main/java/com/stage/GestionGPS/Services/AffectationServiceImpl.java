@@ -74,18 +74,21 @@ public class AffectationServiceImpl implements IAffectationService{
     }
 
     @Override
-    public List<Affectation> search(String directionCode,
-                                    String responsableCode,
-                                    Date dateFrom,
-                                    Date dateTo,
-                                    Status status) {
+    public List<Affectation> search(
+            String materielNumSerie,
+            String directionCode,
+            String responsableCode,
+            Date dateFrom,
+            Date dateTo,
+            Status status) {
 
         Specification<Affectation> spec = AffectationSpecifications.filter(
-                directionCode, responsableCode, dateFrom, dateTo, status
+                materielNumSerie,directionCode, responsableCode, dateFrom, dateTo, status
         );
 
         return affectationRepository.findAll(spec);
     }
+
 
 
 

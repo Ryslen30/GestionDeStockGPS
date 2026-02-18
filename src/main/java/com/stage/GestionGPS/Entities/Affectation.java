@@ -2,6 +2,7 @@ package com.stage.GestionGPS.Entities;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 
@@ -24,12 +25,12 @@ public class Affectation {
 
     @ManyToOne
     @JoinColumn(name = "responsable_id" , nullable = false)
-    @JsonManagedReference
+    @JsonIgnoreProperties({"affectationList"})
     private Responsable responsable;
 
     @ManyToOne
     @JoinColumn(name = "materiel_id" , nullable = false)
-    @JsonManagedReference
+    @JsonIgnoreProperties({"affectationList"})
     private MaterielGPS materiel;
 
 
@@ -40,7 +41,7 @@ public class Affectation {
     }
 
     public void setId(String id) {
-        id = id;
+        this.id = id;
     }
 
     public Direction getDirection() {
@@ -48,7 +49,7 @@ public class Affectation {
     }
 
     public void setDirection(Direction direction) {
-        direction = direction;
+        this.direction = direction;
     }
 
     public Date getDateAffectation() {
@@ -56,7 +57,7 @@ public class Affectation {
     }
 
     public void setDateAffectation(Date dateAffectation) {
-        dateAffectation = dateAffectation;
+        this.dateAffectation = dateAffectation;
     }
 
     public Date getDateRetour() {
@@ -64,7 +65,7 @@ public class Affectation {
     }
 
     public void setDateRetour(Date dateRetour) {
-        dateRetour = dateRetour;
+        this.dateRetour = dateRetour;
     }
 
     public Status getStatus() {
@@ -72,7 +73,7 @@ public class Affectation {
     }
 
     public void setStatus(Status status) {
-        status = status;
+        this.status = status;
     }
 
     public Responsable getResponsable() {

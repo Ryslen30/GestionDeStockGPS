@@ -36,11 +36,11 @@ public class JwtUtil {
         SecretKey key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
 
         return Jwts.builder()
-                .setClaims(claims)              // ✅ setClaims (not claims)
-                .setSubject(subject)            // ✅ setSubject (not subject)
-                .setIssuedAt(now)              // ✅ setIssuedAt (not issuedAt)
-                .setExpiration(expiryDate)     // ✅ setExpiration (not expiration)
-                .signWith(key, SignatureAlgorithm.HS256)  // ✅ signWith with algorithm
+                .setClaims(claims)
+                .setSubject(subject)
+                .setIssuedAt(now)
+                .setExpiration(expiryDate)
+                .signWith(key, SignatureAlgorithm.HS256)
                 .compact();
     }
 
@@ -52,11 +52,11 @@ public class JwtUtil {
     // Extract all claims
     private Claims extractAllClaims(String token) {
         SecretKey key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
-        return Jwts.parserBuilder()            // ✅ parserBuilder (not parser)
-                .setSigningKey(key)            // ✅ setSigningKey
+        return Jwts.parserBuilder()
+                .setSigningKey(key)
                 .build()
-                .parseClaimsJws(token)         // ✅ parseClaimsJws (not parseSignedClaims)
-                .getBody();                    // ✅ getBody (not getPayload)
+                .parseClaimsJws(token)
+                .getBody();
     }
 
     // Check if token is expired

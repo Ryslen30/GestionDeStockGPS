@@ -8,6 +8,7 @@ import com.stage.GestionGPS.Repositories.AffectationRepository;
 import com.stage.GestionGPS.Repositories.DirectionRepository;
 import com.stage.GestionGPS.Repositories.MaterielGPSRepository;
 import com.stage.GestionGPS.Services.IAffectationService;
+import com.stage.GestionGPS.Services.PdfService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -31,6 +32,23 @@ public class AffectationController {
     @Autowired
     private DirectionRepository directionRepository;
 
+    @Autowired
+    private PdfService pdfService;
+
+    @GetMapping("/{id}/pdf")
+    public ResponseEntity<byte[]> exportPdf(@PathVariable String id) {
+
+        Affectation a = affectationRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Affectation introuvable"));
+
+        byte[] pdf = pdfService.generateAffectationPdf(a);
+
+        return ResponseEntity.ok()
+                .header("Content-Type", "application/pdf")
+                .header("Content-Disposition", "attachment; filename=bon-affectation-" + id + ".pdf")
+                .body(pdf);
+    }
+
     @GetMapping("/all")
     public List<Affectation> getAllAffectation() {
         return affectationService.getAllAffectations();
@@ -42,13 +60,14 @@ public class AffectationController {
     }
     @GetMapping("/search")
     public List<Affectation> search(
+            @RequestParam(required = false) String materielNumSerie,
             @RequestParam(required = false) String directionCode,
             @RequestParam(required = false) String responsableCode,
             @RequestParam(required = false) Status status,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) Date dateFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) Date dateTo
     ) {
-        return affectationService.search(directionCode, responsableCode, dateFrom, dateTo, status);
+        return affectationService.search(materielNumSerie,directionCode, responsableCode, dateFrom, dateTo, status);
     }
 
     @PostMapping("/create/{materielId}/{Code}")
@@ -58,7 +77,7 @@ public class AffectationController {
 
         try {
             // Find the materiel
-            MaterielGPS materielGPS = materielGPSRepository.findById(materielId)
+            MaterielGPS materielGPS = materielGPSRepository.findByNumSerie(materielId)
                     .orElseThrow(() -> new RuntimeException("Materiel not found"));
 
             // Find the direction

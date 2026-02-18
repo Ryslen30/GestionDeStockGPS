@@ -14,9 +14,11 @@ public interface IAffectationService {
     public List<Affectation> getAllAffectations();
 //    public Affectation changeStatus(Affectation affectation);
     public List<Affectation> getAffectationByDirection(String code);
-    public List<Affectation> search(String directionCode,
+    public List<Affectation> search(String materielNumSerie,
+                             String directionCode,
                              String responsableCode,
                              Date dateFrom,
                              Date dateTo,
                              Status status);
+
 }

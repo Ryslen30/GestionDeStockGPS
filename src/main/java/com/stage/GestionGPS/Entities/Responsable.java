@@ -4,6 +4,7 @@ package com.stage.GestionGPS.Entities;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -16,12 +17,13 @@ public class Responsable {
     private String codeBureau;
 
     @Column(nullable = false)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 
     @OneToMany(
             mappedBy = "responsable"
     )
-    @JsonBackReference
+    @JsonIgnore
     private List<Affectation> affectationList = new ArrayList<>();
 
 

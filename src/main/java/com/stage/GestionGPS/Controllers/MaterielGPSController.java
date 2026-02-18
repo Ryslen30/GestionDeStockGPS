@@ -28,7 +28,7 @@ public class MaterielGPSController {
         return materielService.findMaterielByEtatMateriel(etatMateriel);
     }
 
-    @PostMapping("/materiel")
+    @PostMapping("/materiels")
     public boolean createMateriel(@RequestBody MaterielGPS materielGPS) {
         return materielService.createMateriel(materielGPS);
     }

@@ -39,7 +39,7 @@ public class AuthController {
         responsable.setPassword(passwordEncoder.encode(request.getPassword()));
         responsableRepository.save(responsable);
 
-        return ResponseEntity.ok("✅ Responsable created!");
+        return ResponseEntity.ok(" Responsable created!");
     }
 
     @PostMapping("/login")

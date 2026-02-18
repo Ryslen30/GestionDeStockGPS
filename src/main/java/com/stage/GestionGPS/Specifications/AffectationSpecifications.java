@@ -12,6 +12,7 @@ import java.util.List;
 public class AffectationSpecifications {
 
     public static Specification<Affectation> filter(
+            String materielNumSerie,
             String directionCode,
             String responsableCode,
             Date dateFrom,
@@ -20,6 +21,10 @@ public class AffectationSpecifications {
     ) {
         return (root, query, cb) -> {
             List<Predicate> p = new ArrayList<>();
+
+            if (materielNumSerie != null && !materielNumSerie.trim().isEmpty()) {
+                p.add(cb.equal(root.get("materiel").get("numSerie"), materielNumSerie.trim()));
+            }
 
             if (directionCode != null && !directionCode.trim().isEmpty()) {
                 p.add(cb.equal(root.get("direction").get("code"), directionCode.trim()));
