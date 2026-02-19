@@ -1,9 +1,6 @@
 package com.stage.GestionGPS.Services;
 
-import com.stage.GestionGPS.Entities.Affectation;
-import com.stage.GestionGPS.Entities.Direction;
-import com.stage.GestionGPS.Entities.MaterielGPS;
-import com.stage.GestionGPS.Entities.Status;
+import com.stage.GestionGPS.Entities.*;
 
 import java.util.Date;
 import java.util.List;
@@ -20,5 +17,8 @@ public interface IAffectationService {
                              Date dateFrom,
                              Date dateTo,
                              Status status);
+    // mark affectation "terminé"
+    public boolean TerminateAffectation(String AffectationId, int etatMateriel);
+
 
 }

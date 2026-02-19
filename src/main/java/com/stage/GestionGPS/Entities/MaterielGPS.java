@@ -1,8 +1,6 @@
 package com.stage.GestionGPS.Entities;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.*;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -13,7 +11,8 @@ public class MaterielGPS {
     @Id
     private String numSerie;
 
-    private int etatMateriel;
+    @JsonSetter(nulls = Nulls.AS_EMPTY)
+    private Integer etatMateriel=0;
 
 
 

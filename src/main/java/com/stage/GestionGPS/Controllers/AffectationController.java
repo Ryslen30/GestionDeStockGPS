@@ -1,9 +1,6 @@
 package com.stage.GestionGPS.Controllers;
 
-import com.stage.GestionGPS.Entities.Affectation;
-import com.stage.GestionGPS.Entities.Direction;
-import com.stage.GestionGPS.Entities.MaterielGPS;
-import com.stage.GestionGPS.Entities.Status;
+import com.stage.GestionGPS.Entities.*;
 import com.stage.GestionGPS.Repositories.AffectationRepository;
 import com.stage.GestionGPS.Repositories.DirectionRepository;
 import com.stage.GestionGPS.Repositories.MaterielGPSRepository;
@@ -11,11 +8,14 @@ import com.stage.GestionGPS.Services.IAffectationService;
 import com.stage.GestionGPS.Services.PdfService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/affectations")
@@ -97,16 +97,21 @@ public class AffectationController {
         }
     }
 
-// DTO for request
-//class AffectationRequest {
-//    private String direction;
-//
-//    public String getDirection() {
-//        return direction;
-//    }
-//
-//    public void setDirection(String direction) {
-//        this.direction = direction;
-//    }
-//}
+    @PutMapping("/terminer/{id}/{etat}")
+    public ResponseEntity<Map<String, String>> terminerAffectation(@PathVariable String id, @PathVariable int etat) {
+        try {
+            affectationService.TerminateAffectation(id,etat);
+
+            // Send a structured JSON response
+            Map<String, String> response = new HashMap<>();
+            response.put("message", "Affectation marked as Terminée");
+
+            return ResponseEntity.ok(response);  // Ensure you return a JSON response
+        } catch (Exception e) {
+            // If there’s an error, return a JSON response with an error message
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "Error updating affectation status"));
+        }
+    }
+
+
 }

@@ -4,6 +4,7 @@ import com.stage.GestionGPS.Entities.*;
 import com.stage.GestionGPS.Repositories.AffectationRepository;
 import com.stage.GestionGPS.Repositories.MaterielGPSRepository;
 import com.stage.GestionGPS.Repositories.ResponsableRepository;
+import com.stage.GestionGPS.Repositories.historiqueEtatRepository;
 import com.stage.GestionGPS.Specifications.AffectationSpecifications;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +13,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 
@@ -24,15 +26,15 @@ public class AffectationServiceImpl implements IAffectationService{
     private MaterielGPSRepository materielGPSRepository;
     @Autowired
     private ResponsableRepository responsableRepository;
-
-
+    @Autowired
+    private historiqueEtatRepository historiqueEtatRepository;
 
 
     @Override
     @Transactional
     public Affectation saveAffectation(Affectation affectation, MaterielGPS materielGPS, Direction direction) {
 
-        if (materielGPS.getEtatMateriel() != EtatMateriel.EN_STOCK.getCode()) {
+        if (materielGPS.getEtatMateriel() != EtatMateriel.EN_STOCK.getCode() && materielGPS.getEtatMateriel() != EtatMateriel.HORS_SERVICE.getCode() ) {
             throw new RuntimeException("Ce matériel n'est pas disponible");
         }
 
@@ -58,6 +60,13 @@ public class AffectationServiceImpl implements IAffectationService{
 
         // 🔥 SAVE ONLY PARENT (cascade persists affectation)
         materielGPSRepository.save(materielGPS);
+        HistoriqueEtat historique = new HistoriqueEtat();
+        historique.setNumSerie(materielGPS.getNumSerie());
+        historique.setAncienEtat(materielGPS.getEtatMateriel());
+        historique.setNouvelEtat(EtatMateriel.AFFECTEE.getCode());
+        historique.setDirectionCode(direction.getCode());
+        historique.setDateChangement(LocalDateTime.now());
+        historiqueEtatRepository.save(historique);
 
         return affectation;
     }
@@ -89,7 +98,36 @@ public class AffectationServiceImpl implements IAffectationService{
         return affectationRepository.findAll(spec);
     }
 
+    @Override
+    public boolean TerminateAffectation(String affectationId, int etatMateriel) {
+        // Find the Affectation by its ID
+        Affectation affectation = affectationRepository.findById(affectationId)
+                .orElseThrow(() -> new RuntimeException("Affectation not found"));
 
+        // Update status to TERMINÉE
+        MaterielGPS materiel =affectation.getMateriel();
+        HistoriqueEtat historique = new HistoriqueEtat();
+        historique.setNumSerie(materiel.getNumSerie());
+        historique.setAncienEtat(materiel.getEtatMateriel());
+        historique.setNouvelEtat(etatMateriel);
+        historique.setDateChangement(LocalDateTime.now());
+        historiqueEtatRepository.save(historique);
+
+        affectation.setStatus(Status.Terminée);
+        affectation.setDateRetour(new Date());
+
+
+        affectation.getMateriel().setEtatMateriel(etatMateriel);
+
+        affectation.getMateriel().setDirectionActuelle(null);
+        materielGPSRepository.save(materiel);
+
+
+        // Save the updated affectation
+        affectationRepository.save(affectation);
+
+        return true;
+    }
 
 
 }

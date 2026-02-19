@@ -1,8 +1,10 @@
 package com.stage.GestionGPS.Controllers;
 
 import com.stage.GestionGPS.Entities.EtatMateriel;
+import com.stage.GestionGPS.Entities.HistoriqueEtat;
 import com.stage.GestionGPS.Entities.MaterielGPS;
 import com.stage.GestionGPS.Entities.TypeMateriel;
+import com.stage.GestionGPS.Repositories.historiqueEtatRepository;
 import com.stage.GestionGPS.Services.IMaterielService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -17,6 +19,8 @@ public class MaterielGPSController {
 
     @Autowired
     IMaterielService materielService;
+    @Autowired
+    private historiqueEtatRepository historiqueEtatRepository;
 
     @GetMapping("/materiels")
     public List<MaterielGPS> findAllMateriels(){
@@ -29,8 +33,13 @@ public class MaterielGPSController {
     }
 
     @PostMapping("/materiels")
-    public boolean createMateriel(@RequestBody MaterielGPS materielGPS) {
-        return materielService.createMateriel(materielGPS);
+    public ResponseEntity<?> createMateriel(@RequestBody MaterielGPS materielGPS) {
+        try {
+            materielService.createMateriel(materielGPS);
+            return ResponseEntity.ok("Matériel créé avec succès");
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+        }
     }
 
     @DeleteMapping("/materiels/{NumSerie}")
@@ -65,6 +74,11 @@ public class MaterielGPSController {
         return materielService.findMaterielByType(type);
     }
 
+
+    @GetMapping("/materiels/{numSerie}/historique")
+    public List<HistoriqueEtat> getHistorique(@PathVariable String numSerie) {
+        return historiqueEtatRepository.findByNumSerieOrderByDateChangementDesc(numSerie);
+    }
 
 
 
